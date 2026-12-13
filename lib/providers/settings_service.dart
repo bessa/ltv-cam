@@ -66,6 +66,13 @@ const String _temperatureUnitKey = "temperature_unit";
 const String _autoAddNewAppsKey = "auto_add_new_apps";
 const String _liveBackgroundEnabledKey = "live_background_enabled";
 const String _liveBackgroundUrlKey = "live_background_url";
+const String _homeLayoutKey = "home_layout";
+const String _homeColumnWidthKey = "home_column_width";
+const String HOME_LAYOUT_TOP = "top";
+const String HOME_LAYOUT_BOTTOM = "bottom";
+const String HOME_LAYOUT_LEFT = "left";
+const String HOME_LAYOUT_RIGHT = "right";
+const List<int> HOME_COLUMN_WIDTHS = [15, 20, 25, 30, 35];
 // Camera fork: Frigate go2rtc restream of the doorbell (sub stream, no auth on the LAN).
 const String DEFAULT_LIVE_BACKGROUND_URL = "rtsp://192.168.0.185:8554/Frig_MyDoorbell_sub";
 
@@ -149,6 +156,10 @@ class SettingsService extends ChangeNotifier {
   late String _liveBackgroundUrl;
   bool get liveBackgroundEnabled => _liveBackgroundEnabled;
   String get liveBackgroundUrl => _liveBackgroundUrl;
+  late String _homeLayout;
+  late int _homeColumnWidth;
+  String get homeLayout => _homeLayout;
+  int get homeColumnWidth => _homeColumnWidth;
 
   bool get autoAddNewApps => _autoAddNewApps;
   bool get appHighlightAnimationEnabled => _appHighlightAnimationEnabled;
@@ -275,6 +286,8 @@ class SettingsService extends ChangeNotifier {
     _autoAddNewApps = _sharedPreferences.getBool(_autoAddNewAppsKey) ?? true;
     _liveBackgroundEnabled = _sharedPreferences.getBool(_liveBackgroundEnabledKey) ?? true;
     _liveBackgroundUrl = _sharedPreferences.getString(_liveBackgroundUrlKey) ?? DEFAULT_LIVE_BACKGROUND_URL;
+    _homeLayout = _sharedPreferences.getString(_homeLayoutKey) ?? HOME_LAYOUT_TOP;
+    _homeColumnWidth = _sharedPreferences.getInt(_homeColumnWidthKey) ?? 20;
     notifyListeners();
   }
 
@@ -323,6 +336,8 @@ class SettingsService extends ChangeNotifier {
       _temperatureUnitKey: _temperatureUnit,
       _liveBackgroundEnabledKey: _liveBackgroundEnabled,
       _liveBackgroundUrlKey: _liveBackgroundUrl,
+      _homeLayoutKey: _homeLayout,
+      _homeColumnWidthKey: _homeColumnWidth,
     };
   }
 
@@ -513,6 +528,18 @@ class SettingsService extends ChangeNotifier {
   Future<void> setLiveBackgroundEnabled(bool enabled) async {
     await _sharedPreferences.setBool(_liveBackgroundEnabledKey, enabled);
     _liveBackgroundEnabled = enabled;
+    notifyListeners();
+  }
+
+  Future<void> setHomeLayout(String layout) async {
+    await _sharedPreferences.setString(_homeLayoutKey, layout);
+    _homeLayout = layout;
+    notifyListeners();
+  }
+
+  Future<void> setHomeColumnWidth(int percent) async {
+    await _sharedPreferences.setInt(_homeColumnWidthKey, percent);
+    _homeColumnWidth = percent;
     notifyListeners();
   }
 

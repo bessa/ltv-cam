@@ -625,6 +625,10 @@ void main() {
 
 SettingsService mkSettingsService() {
   final settingsService = MockSettingsService();
+  when(settingsService.liveBackgroundEnabled).thenReturn(false);
+  when(settingsService.liveBackgroundUrl).thenReturn("");
+  when(settingsService.homeLayout).thenReturn(HOME_LAYOUT_TOP);
+  when(settingsService.homeColumnWidth).thenReturn(20);
   when(settingsService.dateFormat).thenReturn(SettingsService.defaultDateFormat);
   when(settingsService.timeFormat).thenReturn(SettingsService.defaultTimeFormat);
   when(settingsService.appHighlightAnimationEnabled).thenReturn(true);

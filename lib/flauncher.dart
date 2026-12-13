@@ -98,20 +98,13 @@ class _FLauncherState extends State<FLauncher> {
                                   // Lazy: only sections near the viewport are
                                   // built. cacheExtent keeps the next row laid
                                   // out so D-pad up/down can find it.
-                                  ListView(
-                                    physics: const ClampingScrollPhysics(),
-                                    // Inset inside the list, not around it: the list clips at its
-                                    // edge and would cut the focused tile's shadow.
-                                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                                    cacheExtent: 400,
-                                    children: _sections(
-                                        appsService.launcherSections,
-                                        continueWatchingActive:
-                                            cwSettings.show &&
-                                            hasContinuingPrograms,
-                                        continueWatchingOrder:
-                                            cwSettings.order),
-                                  ),
+                                  _sectionsView(
+                                      appsService.launcherSections,
+                                      continueWatchingActive:
+                                          cwSettings.show &&
+                                          hasContinuingPrograms,
+                                      continueWatchingOrder:
+                                          cwSettings.order),
                             ),
                     );
                     }
@@ -128,10 +121,48 @@ class _FLauncherState extends State<FLauncher> {
     ),
   );
 
+  /// Camera fork: places the sections at the top (upstream), at the bottom,
+  /// or in a column on the left or right, leaving the rest to the background.
+  Widget _sectionsView(
+    List<LauncherSection> sections, {
+    required bool continueWatchingActive,
+    required int continueWatchingOrder,
+  }) => Selector<SettingsService, (String, int)>(
+    selector: (_, settings) => (settings.homeLayout, settings.homeColumnWidth),
+    builder: (context, layout, _) {
+      final (mode, widthPercent) = layout;
+      final column = mode == HOME_LAYOUT_LEFT || mode == HOME_LAYOUT_RIGHT;
+      final bottom = mode == HOME_LAYOUT_BOTTOM;
+      final children = _sections(sections,
+          continueWatchingActive: continueWatchingActive,
+          continueWatchingOrder: continueWatchingOrder,
+          column: column);
+      // Lazy: only sections near the viewport are built. cacheExtent keeps
+      // the next row laid out so D-pad up/down can find it.
+      final Widget list = ListView(
+        physics: const ClampingScrollPhysics(),
+        // Inset inside the list, not around it: the list clips at its
+        // edge and would cut the focused tile's shadow.
+        padding: EdgeInsets.fromLTRB(16, 8, 16, bottom ? 24 : 0),
+        cacheExtent: 400,
+        // Bottom: a reversed list anchors its end to the bottom edge; the
+        // children are reversed too, so they still read top to bottom.
+        reverse: bottom,
+        children: bottom ? children.reversed.toList() : children,
+      );
+      if (!column) return list;
+      return Align(
+        alignment: mode == HOME_LAYOUT_LEFT ? Alignment.centerLeft : Alignment.centerRight,
+        child: FractionallySizedBox(widthFactor: widthPercent / 100, child: list),
+      );
+    },
+  );
+
   List<Widget> _sections(
     List<LauncherSection> sections, {
     bool continueWatchingActive = false,
     int continueWatchingOrder = 0,
+    bool column = false,
   }) {
     List<Widget> children = [];
     bool firstCategoryFound = false;
@@ -161,7 +192,7 @@ class _FLauncherState extends State<FLauncher> {
       bool isFirstSection = !firstCategoryFound;
       if (isFirstSection) firstCategoryFound = true;
 
-      switch (category.type) {
+      switch (column ? CategoryType.grid : category.type) {
         case CategoryType.row:
           categoryWidget = CategoryRow(
               key: sectionKey,
@@ -175,7 +206,8 @@ class _FLauncherState extends State<FLauncher> {
               key: sectionKey,
               category: category,
               applications: category.applications,
-              isFirstSection: isFirstSection
+              isFirstSection: isFirstSection,
+              columnsOverride: column ? 1 : null,
           );
           break;
       }

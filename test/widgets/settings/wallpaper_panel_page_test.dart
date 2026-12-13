@@ -82,6 +82,10 @@ Future<void> _pumpWidgetWithProviders(
   SettingsService settingsService,
   WallpaperService wallpaperService,
 ) async {
+  when(settingsService.liveBackgroundEnabled).thenReturn(false);
+  when(settingsService.liveBackgroundUrl).thenReturn("");
+  when(settingsService.homeLayout).thenReturn(HOME_LAYOUT_TOP);
+  when(settingsService.homeColumnWidth).thenReturn(20);
   when(settingsService.timeBasedWallpaperEnabled).thenReturn(false);
   await tester.pumpWidget(
     MultiProvider(
