@@ -64,6 +64,10 @@ const String _showWeatherInStatusBarKey = "show_weather_in_status_bar";
 const String _showWeatherWarningsKey = "show_weather_warnings";
 const String _temperatureUnitKey = "temperature_unit";
 const String _autoAddNewAppsKey = "auto_add_new_apps";
+const String _liveBackgroundEnabledKey = "live_background_enabled";
+const String _liveBackgroundUrlKey = "live_background_url";
+// Camera fork: Frigate go2rtc restream of the doorbell (sub stream, no auth on the LAN).
+const String DEFAULT_LIVE_BACKGROUND_URL = "rtsp://192.168.0.185:8554/Frig_MyDoorbell_sub";
 
 const String TEMPERATURE_UNIT_CELSIUS = "celsius";
 const String TEMPERATURE_UNIT_FAHRENHEIT = "fahrenheit";
@@ -141,6 +145,10 @@ class SettingsService extends ChangeNotifier {
   late bool _showWeatherWarnings;
   late String _temperatureUnit;
   late bool _autoAddNewApps;
+  late bool _liveBackgroundEnabled;
+  late String _liveBackgroundUrl;
+  bool get liveBackgroundEnabled => _liveBackgroundEnabled;
+  String get liveBackgroundUrl => _liveBackgroundUrl;
 
   bool get autoAddNewApps => _autoAddNewApps;
   bool get appHighlightAnimationEnabled => _appHighlightAnimationEnabled;
@@ -265,6 +273,8 @@ class SettingsService extends ChangeNotifier {
     _showWeatherWarnings = _sharedPreferences.getBool(_showWeatherWarningsKey) ?? true;
     _temperatureUnit = _sharedPreferences.getString(_temperatureUnitKey) ?? TEMPERATURE_UNIT_CELSIUS;
     _autoAddNewApps = _sharedPreferences.getBool(_autoAddNewAppsKey) ?? true;
+    _liveBackgroundEnabled = _sharedPreferences.getBool(_liveBackgroundEnabledKey) ?? true;
+    _liveBackgroundUrl = _sharedPreferences.getString(_liveBackgroundUrlKey) ?? DEFAULT_LIVE_BACKGROUND_URL;
     notifyListeners();
   }
 
@@ -311,6 +321,8 @@ class SettingsService extends ChangeNotifier {
       _showWeatherInStatusBarKey: _showWeatherInStatusBar,
       _showWeatherWarningsKey: _showWeatherWarnings,
       _temperatureUnitKey: _temperatureUnit,
+      _liveBackgroundEnabledKey: _liveBackgroundEnabled,
+      _liveBackgroundUrlKey: _liveBackgroundUrl,
     };
   }
 
@@ -495,6 +507,18 @@ class SettingsService extends ChangeNotifier {
   Future<void> setTimeBasedWallpaperEnabled(bool enabled) async {
     await _sharedPreferences.setBool(_timeBasedWallpaperEnabledKey, enabled);
     _timeBasedWallpaperEnabled = enabled;
+    notifyListeners();
+  }
+
+  Future<void> setLiveBackgroundEnabled(bool enabled) async {
+    await _sharedPreferences.setBool(_liveBackgroundEnabledKey, enabled);
+    _liveBackgroundEnabled = enabled;
+    notifyListeners();
+  }
+
+  Future<void> setLiveBackgroundUrl(String url) async {
+    await _sharedPreferences.setString(_liveBackgroundUrlKey, url);
+    _liveBackgroundUrl = url;
     notifyListeners();
   }
 

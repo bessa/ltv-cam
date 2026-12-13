@@ -25,6 +25,7 @@ import 'package:provider/provider.dart';
 import 'package:flauncher/l10n/app_localizations.dart';
 
 import 'package:flauncher/widgets/rounded_switch_list_tile.dart';
+import 'package:flauncher/widgets/settings/camera_url_dialog.dart';
 
 class WallpaperPanelPage extends StatelessWidget {
   static const String routeName = "wallpaper_panel";
@@ -38,9 +39,27 @@ class WallpaperPanelPage extends StatelessWidget {
           Text(localizations.wallpaper, style: Theme.of(context).textTheme.titleLarge),
           Divider(),
           Consumer<SettingsService>(
+            builder: (_, settings, __) => Column(
+              children: [
+                RoundedSwitchListTile(
+                  autofocus: true,
+                  title: Text("Live camera"),
+                  secondary: Icon(Icons.videocam_outlined),
+                  value: settings.liveBackgroundEnabled,
+                  onChanged: (value) => settings.setLiveBackgroundEnabled(value),
+                ),
+                if (settings.liveBackgroundEnabled)
+                  FocusableSettingsTile(
+                    leading: Icon(Icons.link),
+                    title: Text("Camera URL", style: Theme.of(context).textTheme.bodyMedium),
+                    onPressed: () => _editCameraUrl(context, settings),
+                  ),
+              ],
+            ),
+          ),
+          Consumer<SettingsService>(
             builder: (_, settings, __) {
               return RoundedSwitchListTile(
-                autofocus: true,
                 title: Text(localizations.timeBasedWallpaper),
                 secondary: Icon(Icons.access_time),
                 value: settings.timeBasedWallpaperEnabled,
@@ -86,6 +105,16 @@ class WallpaperPanelPage extends StatelessWidget {
           ),
         ],
     );
+  }
+
+  Future<void> _editCameraUrl(BuildContext context, SettingsService settings) async {
+    final url = await showDialog<String>(
+      context: context,
+      builder: (_) => CameraUrlDialog(initialValue: settings.liveBackgroundUrl),
+    );
+    if (url != null) {
+      await settings.setLiveBackgroundUrl(url);
+    }
   }
 
   Future<void> _pickWallpaper(BuildContext context, Future<void> Function(WallpaperService) action, AppLocalizations localizations) async {

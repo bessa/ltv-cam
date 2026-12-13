@@ -63,7 +63,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.leanbitlab.ltvL"
+        applicationId "com.leanbitlab.ltvL.cam"
         compileSdk 35
         minSdk 21
         targetSdk 35
@@ -129,9 +129,9 @@ android {
             output.versionCodeOverride = variant.versionCode
             def abi = output.getFilter(com.android.build.OutputFile.ABI)
             if (abi != null) {
-                outputFileName = "LTvLauncher-${abi}-${variant.buildType.name}.apk"
+                outputFileName = "LTvCam-${abi}-${variant.buildType.name}.apk"
             } else {
-                outputFileName = "LTvLauncher-universal-${variant.buildType.name}.apk"
+                outputFileName = "LTvCam-universal-${variant.buildType.name}.apk"
             }
         }
     }
@@ -139,4 +139,10 @@ android {
 
 flutter {
     source '../..'
+}
+
+dependencies {
+    // Camera fork: live RTSP background (LiveBackgroundPlayer).
+    implementation "androidx.media3:media3-exoplayer:1.4.1"
+    implementation "androidx.media3:media3-exoplayer-rtsp:1.4.1"
 }

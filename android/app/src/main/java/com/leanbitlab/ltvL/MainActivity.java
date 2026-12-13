@@ -86,6 +86,7 @@ public class MainActivity extends FlutterActivity {
     private final String WEATHER_EVENT_CHANNEL = "me.efesser.flauncher/event_weather";
     private final String WATCH_NEXT_EVENT_CHANNEL = "me.efesser.flauncher/event_watch_next";
     private MethodChannel.Result pendingPermissionResult;
+    private LiveBackgroundPlayer liveBackgroundPlayer;
     private static final ExecutorService sIoExecutor = Executors.newFixedThreadPool(4);
     private static final Handler sMainHandler = new Handler(Looper.getMainLooper());
     // Single thread, so notification snapshots reach Dart in the order they were taken.
@@ -137,6 +138,10 @@ public class MainActivity extends FlutterActivity {
 
     @Override
     public void cleanUpFlutterEngine(@NonNull FlutterEngine flutterEngine) {
+        if (liveBackgroundPlayer != null) {
+            liveBackgroundPlayer.dispose();
+            liveBackgroundPlayer = null;
+        }
         for (EventChannel.StreamHandler handler : streamHandlers) {
             handler.onCancel(null);
         }
@@ -149,6 +154,7 @@ public class MainActivity extends FlutterActivity {
         super.configureFlutterEngine(flutterEngine);
 
         BinaryMessenger messenger = flutterEngine.getDartExecutor().getBinaryMessenger();
+        liveBackgroundPlayer = new LiveBackgroundPlayer(this, messenger, flutterEngine.getRenderer());
 
         new MethodChannel(messenger, METHOD_CHANNEL).setMethodCallHandler((call, result) -> {
             switch (call.method) {

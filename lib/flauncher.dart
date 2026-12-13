@@ -23,6 +23,7 @@ import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/launcher_state.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/widgets/apps_grid.dart';
+import 'package:flauncher/widgets/live_camera_background.dart';
 import 'package:flauncher/widgets/category_row.dart';
 import 'package:flauncher/widgets/launcher_alternative_view.dart';
 import 'package:flauncher/widgets/focus_aware_app_bar.dart';
@@ -61,8 +62,11 @@ class _FLauncherState extends State<FLauncher> {
             child: CustomPaint(
               isComplex: true,
               painter: const _NoPainter(),
-              child: Consumer<WallpaperService>(
-                builder: (_, wallpaperService, __) => _wallpaper(context, wallpaperService)
+              child: Selector<SettingsService, String?>(
+                selector: (_, settings) => settings.liveBackgroundEnabled ? settings.liveBackgroundUrl : null,
+                builder: (_, liveUrl, __) => Consumer<WallpaperService>(
+                  builder: (_, wallpaperService, __) => _wallpaper(context, wallpaperService, liveUrl)
+                ),
               ),
             ),
           ),
@@ -193,7 +197,7 @@ class _FLauncherState extends State<FLauncher> {
     return children;
   }
 
-  Widget _wallpaper(BuildContext context, WallpaperService wallpaperService) {
+  Widget _wallpaper(BuildContext context, WallpaperService wallpaperService, String? liveUrl) {
     Widget background;
     if (wallpaperService.wallpaper != null) {
       final physicalSize = MediaQuery.sizeOf(context);
@@ -207,6 +211,11 @@ class _FLauncherState extends State<FLauncher> {
     }
     else {
       background = Container(key: const Key("background"), decoration: BoxDecoration(gradient: wallpaperService.gradient.gradient));
+    }
+
+    if (liveUrl != null && liveUrl.trim().isNotEmpty) {
+      // The wallpaper stays underneath until the first frame, and whenever the camera drops.
+      background = LiveCameraBackground(url: liveUrl, fallback: background);
     }
 
     return Stack(
