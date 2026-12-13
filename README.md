@@ -1,3 +1,16 @@
+# LTV Cam
+
+Personal fork of [LtvLauncher](https://github.com/leanbitlab-org/LtvLauncher) (itself a fork of [FLauncher](https://gitlab.com/flauncher/flauncher)), GPL-3.0.
+
+What this fork adds:
+- **Live camera background**: a muted RTSP (or HTTP) camera stream plays behind the app rows, via Media3 ExoPlayer into a Flutter texture. It only runs while the launcher is in front and falls back to the normal wallpaper when the camera is unreachable (retry every 5 s).
+- Settings, then Wallpaper: **Live camera** switch and **Camera URL**.
+- Package id `com.leanbitlab.ltvL.cam`, app name "LTV Cam", so it installs next to the original.
+
+Build: Flutter 3.24.5 + JDK 21, `flutter build apk --release`.
+
+---
+
 # LTvLauncher
 
 <picture>
