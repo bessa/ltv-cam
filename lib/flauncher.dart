@@ -148,6 +148,7 @@ class _FLauncherState extends State<FLauncher> {
           continueWatchingActive: continueWatchingActive,
           continueWatchingOrder: continueWatchingOrder,
           column: column,
+          singleRow: bottom,
           iconScale: iconScale);
       // Lazy: only sections near the viewport are built. cacheExtent keeps
       // the next row laid out so D-pad up/down can find it.
@@ -175,6 +176,7 @@ class _FLauncherState extends State<FLauncher> {
     bool continueWatchingActive = false,
     int continueWatchingOrder = 0,
     bool column = false,
+    bool singleRow = false,
     int iconScale = 100,
   }) {
     List<Widget> children = [];
@@ -205,7 +207,8 @@ class _FLauncherState extends State<FLauncher> {
       bool isFirstSection = !firstCategoryFound;
       if (isFirstSection) firstCategoryFound = true;
 
-      switch (column ? CategoryType.grid : category.type) {
+      // Column: one card wide grid. Bottom: one horizontally scrolling line per category.
+      switch (column ? CategoryType.grid : singleRow ? CategoryType.row : category.type) {
         case CategoryType.row:
           categoryWidget = CategoryRow(
               key: sectionKey,

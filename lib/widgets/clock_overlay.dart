@@ -53,7 +53,11 @@ class ClockOverlay extends StatelessWidget {
         final dateStyle = TextStyle(
             fontSize: (size * 0.4).clamp(16, 40).toDouble(), fontWeight: FontWeight.w400, color: Colors.white, shadows: shadows);
 
+        // Drawn outside the Scaffold: Material gives it the app text theme
+        // (without it Flutter falls back to its yellow-underlined debug style).
         return IgnorePointer(
+          child: Material(
+          type: MaterialType.transparency,
           child: ExcludeFocus(
             child: Padding(
               // Below the status bar row on top, clear of the screen edge below.
@@ -70,6 +74,7 @@ class ClockOverlay extends StatelessWidget {
                 ),
               ),
             ),
+          ),
           ),
         );
       },

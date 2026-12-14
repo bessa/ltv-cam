@@ -17,8 +17,6 @@
  */
 
 import 'package:flauncher/providers/settings_service.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 
@@ -60,7 +58,10 @@ class LauncherState extends ChangeNotifier
     LauncherState launcherState = context.read<LauncherState>();
     SettingsService settingsService = context.read<SettingsService>();
 
-    if (kDebugMode || launcherState.isDefaultLauncher) {
+    // Camera fork: Google TV never lets a third-party launcher become the default
+    // home, so the upstream "not default -> exit" branch would close LTV Cam on Back.
+    // Back never leaves the launcher; only the configured back action runs.
+    {
       launcherState.refresh(appsService);
       String action = settingsService.backButtonAction;
 
@@ -72,9 +73,6 @@ class LauncherState extends ChangeNotifier
           appsService.startAmbientMode();
           break;
       }
-    }
-    else {
-      SystemNavigator.pop();
     }
   }
 }

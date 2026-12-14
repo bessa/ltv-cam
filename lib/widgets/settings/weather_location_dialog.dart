@@ -14,6 +14,7 @@ import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/providers/weather_service.dart';
 import 'package:flauncher/widgets/settings/focusable_settings_tile.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 class WeatherLocationDialog extends StatefulWidget {
@@ -33,6 +34,7 @@ class _Place {
 
 class _WeatherLocationDialogState extends State<WeatherLocationDialog> {
   final _controller = TextEditingController();
+  final _fieldFocus = FocusNode();
   bool _searching = false;
   String? _message;
   List<_Place> _results = [];
@@ -40,6 +42,7 @@ class _WeatherLocationDialogState extends State<WeatherLocationDialog> {
   @override
   void dispose() {
     _controller.dispose();
+    _fieldFocus.dispose();
     super.dispose();
   }
 
@@ -66,6 +69,12 @@ class _WeatherLocationDialogState extends State<WeatherLocationDialog> {
         _results = places;
         if (places.isEmpty) _message = "No place found for \"$query\".";
       });
+      // Move the remote's focus onto the first result.
+      if (places.isNotEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _fieldFocus.hasFocus) _fieldFocus.nextFocus();
+        });
+      }
     } catch (e) {
       setState(() => _message = "Search failed: $e");
     } finally {
@@ -99,12 +108,20 @@ class _WeatherLocationDialogState extends State<WeatherLocationDialog> {
             Text("Type a city and press OK/Enter. Weather comes from open-meteo.com, no other app needed.",
                 style: textTheme.bodySmall?.copyWith(color: Colors.white70)),
             const SizedBox(height: 8),
-            TextField(
+            // D-pad down/up leave the text field (it would otherwise keep them for the caret).
+            Shortcuts(
+              shortcuts: const {
+                SingleActivator(LogicalKeyboardKey.arrowDown): DirectionalFocusIntent(TraversalDirection.down),
+                SingleActivator(LogicalKeyboardKey.arrowUp): DirectionalFocusIntent(TraversalDirection.up),
+              },
+              child: TextField(
+              focusNode: _fieldFocus,
               controller: _controller,
               autofocus: true,
               textInputAction: TextInputAction.search,
               decoration: const InputDecoration(labelText: "City"),
               onSubmitted: (_) => _search(),
+            ),
             ),
             const SizedBox(height: 8),
             if (_searching) const LinearProgressIndicator(),
