@@ -19,6 +19,7 @@
 import 'package:flauncher/providers/weather_service.dart';
 import 'package:flauncher/widgets/rounded_switch_list_tile.dart';
 import 'package:flauncher/widgets/settings/focusable_settings_tile.dart';
+import 'package:flauncher/widgets/settings/weather_location_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flauncher/l10n/app_localizations.dart';
@@ -107,6 +108,13 @@ class StatusBarPanelPage extends StatelessWidget {
                     secondary: Icon(Icons.thunderstorm_outlined),
                   ),
                   FocusableSettingsTile(
+                    leading: const Icon(Icons.place_outlined),
+                    title: Text(settingsService.weatherLocationName.isEmpty
+                        ? "Weather location: not set (uses a weather app)"
+                        : "Weather location: ${settingsService.weatherLocationName}"),
+                    onPressed: () => showDialog(context: context, builder: (_) => const WeatherLocationDialog()),
+                  ),
+                  FocusableSettingsTile(
                     leading: const Icon(Icons.thermostat_outlined),
                     title: Text(
                       "${localizations.temperatureUnit}: ${settingsService.useFahrenheit ? localizations.fahrenheit : localizations.celsius}",
@@ -120,7 +128,7 @@ class StatusBarPanelPage extends StatelessWidget {
                   ),
                   Consumer<WeatherService>(
                     builder: (context, weatherService, _) {
-                      if (!weatherService.hasWeather) {
+                      if (!weatherService.hasWeather && settingsService.weatherLocationName.isEmpty) {
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8.0),
                           child: Container(

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ltv_a11y_description">Sends the remote\'s Home button to LTV Cam instead of the Google TV home screen. It reads no screen content.</string>
+</resources>

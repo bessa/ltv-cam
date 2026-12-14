@@ -32,12 +32,15 @@ class CategoryRow extends StatelessWidget
   final List<App> applications;
 
   final bool isFirstSection;
+  /// Camera fork: global app icon size in percent.
+  final int iconScale;
 
   CategoryRow({
     Key? key,
     required this.category,
     required this.applications,
     this.isFirstSection = false,
+    this.iconScale = 100,
   }) : super(key: key);
 
   @override
@@ -48,7 +51,7 @@ class CategoryRow extends StatelessWidget
     }
     else {
       categoryContent = SizedBox(
-        height: category.rowHeight.toDouble(),
+        height: category.rowHeight * iconScale / 100,
         child: ListView.custom(
           clipBehavior: Clip.none,
           physics: const ClampingScrollPhysics(),

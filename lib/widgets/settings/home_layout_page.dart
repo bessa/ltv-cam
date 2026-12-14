@@ -24,7 +24,7 @@ class HomeLayoutPage extends StatelessWidget {
         final column = service.homeLayout == HOME_LAYOUT_LEFT || service.homeLayout == HOME_LAYOUT_RIGHT;
         return Column(
           children: [
-            Text("Home layout", style: Theme.of(context).textTheme.titleLarge),
+            Text("Home layout & icon size", style: Theme.of(context).textTheme.titleLarge),
             const Divider(),
             Expanded(
               child: ListView(
@@ -41,6 +41,14 @@ class HomeLayoutPage extends StatelessWidget {
                     ),
                     for (final percent in HOME_COLUMN_WIDTHS)
                       _widthTile(context, service, percent),
+                  ] else ...[
+                    const Divider(),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                      child: Text("App icon size", style: Theme.of(context).textTheme.bodySmall),
+                    ),
+                    for (final scale in APP_ICON_SCALES)
+                      _scaleTile(context, service, scale),
                   ],
                 ],
               ),
@@ -62,6 +70,26 @@ class HomeLayoutPage extends StatelessWidget {
       title: Text(label, style: Theme.of(context).textTheme.bodyMedium),
       trailing: Icon(icon, color: Colors.grey),
       onPressed: () => service.setHomeLayout(value),
+    );
+  }
+
+  Widget _scaleTile(BuildContext context, SettingsService service, int scale) {
+    final selected = service.appIconScale == scale;
+    final label = switch (scale) {
+      70 => "Smallest",
+      85 => "Small",
+      100 => "Normal",
+      115 => "Large",
+      130 => "Larger",
+      _ => "Largest",
+    };
+    return FocusableSettingsTile(
+      leading: Icon(
+        selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+        color: selected ? Theme.of(context).colorScheme.secondary : Colors.grey,
+      ),
+      title: Text("$label ($scale%)", style: Theme.of(context).textTheme.bodyMedium),
+      onPressed: () => service.setAppIconScale(scale),
     );
   }
 

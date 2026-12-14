@@ -18,7 +18,10 @@ const double _kStatusBarHeight = 36;
 
 class FocusAwareAppBar extends StatefulWidget implements PreferredSizeWidget
 {
-  const FocusAwareAppBar({Key? key}) : super(key: key);
+  /// LTV Cam fork: grows when a large clock sits in the status bar.
+  final double height;
+
+  const FocusAwareAppBar({Key? key, this.height = _kStatusBarHeight}) : super(key: key);
 
   @override
   State<StatefulWidget> createState() {
@@ -26,7 +29,7 @@ class FocusAwareAppBar extends StatefulWidget implements PreferredSizeWidget
   }
 
   @override
-  Size get preferredSize => Size.fromHeight(_kStatusBarHeight);
+  Size get preferredSize => Size.fromHeight(height);
 }
 
 class FocusAwareAppBarState extends State<FocusAwareAppBar>
@@ -75,7 +78,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
             child: AnimatedContainer(
               curve: Curves.decelerate,
               duration: Duration(milliseconds: 150),
-              height: focused ? _kStatusBarHeight : 0,
+              height: focused ? this.widget.height : 0,
               child: widget!
             ),
             onFocusChange: (hasFocus) {
@@ -94,7 +97,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
           // (sections indent 16 + 8 card margin + 8 tile inset = 32dp; the icon
           // button adds 4 padding + 2 border + 2 glyph inset, so start at 24).
           titleSpacing: 24,
-          toolbarHeight: _kStatusBarHeight,
+          toolbarHeight: this.widget.height,
           elevation: 0,
           scrolledUnderElevation: 0,
           backgroundColor: Colors.transparent,
@@ -233,16 +236,24 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
                         bool showDateInStatusBar,
                         bool showTimeInStatusBar,
                         String dateFormat,
-                        String timeFormat })>(
+                        String timeFormat,
+                        String clockPosition,
+                        int clockSize })>(
                     selector: (context, service) => (
                     showDateInStatusBar: service.showDateInStatusBar,
                     showTimeInStatusBar: service.showTimeInStatusBar,
                     dateFormat: service.dateFormat,
-                    timeFormat: service.timeFormat),
+                    timeFormat: service.timeFormat,
+                    clockPosition: service.clockPosition,
+                    clockSize: service.clockSize),
                     builder: (context, dateTimeSettings, _) {
                       // Define standard text style
-                      const textStyle = TextStyle(
-                        fontSize: 18,
+                      // Camera fork: elsewhere on screen the ClockOverlay draws it.
+                      if (dateTimeSettings.clockPosition != CLOCK_POSITION_STATUS_BAR) {
+                        return const SizedBox.shrink();
+                      }
+                      final textStyle = TextStyle(
+                        fontSize: dateTimeSettings.clockSize.toDouble(),
                         fontWeight: FontWeight.w400,
                         color: Colors.white,
                         shadows: [

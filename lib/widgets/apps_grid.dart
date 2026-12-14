@@ -36,6 +36,8 @@ class AppsGrid extends StatelessWidget
   final bool isFirstSection;
   /// Camera fork: side-column layout shows every category one card wide.
   final int? columnsOverride;
+  /// Camera fork: global app icon size in percent (fewer, larger columns above 100).
+  final int iconScale;
 
   AppsGrid({
     Key? key,
@@ -43,9 +45,10 @@ class AppsGrid extends StatelessWidget
     required this.applications,
     this.isFirstSection = false,
     this.columnsOverride,
+    this.iconScale = 100,
   }) : super(key: key);
 
-  int get _columns => columnsOverride ?? category.columnsCount;
+  int get _columns => columnsOverride ?? max(1, (category.columnsCount * 100 / iconScale).round());
 
   @override
   Widget build(BuildContext context) {

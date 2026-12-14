@@ -629,6 +629,10 @@ SettingsService mkSettingsService() {
   when(settingsService.liveBackgroundUrl).thenReturn("");
   when(settingsService.homeLayout).thenReturn(HOME_LAYOUT_TOP);
   when(settingsService.homeColumnWidth).thenReturn(20);
+  when(settingsService.appIconScale).thenReturn(100);
+  when(settingsService.clockPosition).thenReturn(CLOCK_POSITION_STATUS_BAR);
+  when(settingsService.clockSize).thenReturn(18);
+  when(settingsService.weatherLocationName).thenReturn("");
   when(settingsService.dateFormat).thenReturn(SettingsService.defaultDateFormat);
   when(settingsService.timeFormat).thenReturn(SettingsService.defaultTimeFormat);
   when(settingsService.appHighlightAnimationEnabled).thenReturn(true);

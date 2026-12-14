@@ -26,6 +26,8 @@ void main() {
     when(service.autoHideNotificationsWidget).thenReturn(false);
     when(service.dateFormat).thenReturn(SettingsService.defaultDateFormat);
     when(service.timeFormat).thenReturn(SettingsService.defaultTimeFormat);
+    when(service.clockPosition).thenReturn(CLOCK_POSITION_STATUS_BAR);
+    when(service.clockSize).thenReturn(18);
     when(service.showWeatherInStatusBar).thenReturn(false);
     when(service.showWeatherWarnings).thenReturn(false);
     when(service.useFahrenheit).thenReturn(false);

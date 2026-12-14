@@ -131,7 +131,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => TvInputsService(fLauncherChannel)),
         ChangeNotifierProvider(create: (_) => NotificationsService(fLauncherChannel)),
         ChangeNotifierProvider(create: (_) => WatchNextService(fLauncherChannel)),
-        ChangeNotifierProvider(create: (_) => WeatherService(fLauncherChannel)),
+        ChangeNotifierProvider(create: (_) => WeatherService(fLauncherChannel, sharedPreferences)),
       ],
       child: FLauncherApp(whatsNew: whatsNew)
     )

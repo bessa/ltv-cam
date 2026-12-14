@@ -155,6 +155,7 @@ public class MainActivity extends FlutterActivity {
 
         BinaryMessenger messenger = flutterEngine.getDartExecutor().getBinaryMessenger();
         liveBackgroundPlayer = new LiveBackgroundPlayer(this, messenger, flutterEngine.getRenderer());
+        new AppUpdater(this, messenger);
 
         new MethodChannel(messenger, METHOD_CHANNEL).setMethodCallHandler((call, result) -> {
             switch (call.method) {

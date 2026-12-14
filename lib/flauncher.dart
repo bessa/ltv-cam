@@ -27,6 +27,7 @@ import 'package:flauncher/widgets/live_camera_background.dart';
 import 'package:flauncher/widgets/category_row.dart';
 import 'package:flauncher/widgets/launcher_alternative_view.dart';
 import 'package:flauncher/widgets/focus_aware_app_bar.dart';
+import 'package:flauncher/widgets/clock_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flauncher/widgets/continue_watching_row.dart';
@@ -78,9 +79,10 @@ class _FLauncherState extends State<FLauncher> {
               ),
               visible: state.launcherVisible
             ),
-            child: Scaffold(
+            child: Stack(children: [
+            Scaffold(
               backgroundColor: Colors.transparent,
-              appBar: FocusAwareAppBar(key: _appBarKey),
+              appBar: FocusAwareAppBar(key: _appBarKey, height: _appBarHeight(context)),
               body: Padding(
                 padding: EdgeInsets.zero,
                 child: Consumer<AppsService>(
@@ -114,7 +116,9 @@ class _FLauncherState extends State<FLauncher> {
                   }
                 )
               )
-            )
+            ),
+            const Positioned.fill(child: ClockOverlay()),
+            ])
           )
         ]
       )
@@ -123,20 +127,28 @@ class _FLauncherState extends State<FLauncher> {
 
   /// Camera fork: places the sections at the top (upstream), at the bottom,
   /// or in a column on the left or right, leaving the rest to the background.
+  /// Camera fork: the status bar grows to fit a large clock kept in it.
+  double _appBarHeight(BuildContext context) {
+    final (position, size) = context.select<SettingsService, (String, int)>((s) => (s.clockPosition, s.clockSize));
+    if (position != CLOCK_POSITION_STATUS_BAR) return 36;
+    return size + 18.0 < 36 ? 36 : size + 18.0;
+  }
+
   Widget _sectionsView(
     List<LauncherSection> sections, {
     required bool continueWatchingActive,
     required int continueWatchingOrder,
-  }) => Selector<SettingsService, (String, int)>(
-    selector: (_, settings) => (settings.homeLayout, settings.homeColumnWidth),
+  }) => Selector<SettingsService, (String, int, int)>(
+    selector: (_, settings) => (settings.homeLayout, settings.homeColumnWidth, settings.appIconScale),
     builder: (context, layout, _) {
-      final (mode, widthPercent) = layout;
+      final (mode, widthPercent, iconScale) = layout;
       final column = mode == HOME_LAYOUT_LEFT || mode == HOME_LAYOUT_RIGHT;
       final bottom = mode == HOME_LAYOUT_BOTTOM;
       final children = _sections(sections,
           continueWatchingActive: continueWatchingActive,
           continueWatchingOrder: continueWatchingOrder,
-          column: column);
+          column: column,
+          iconScale: iconScale);
       // Lazy: only sections near the viewport are built. cacheExtent keeps
       // the next row laid out so D-pad up/down can find it.
       final Widget list = ListView(
@@ -163,6 +175,7 @@ class _FLauncherState extends State<FLauncher> {
     bool continueWatchingActive = false,
     int continueWatchingOrder = 0,
     bool column = false,
+    int iconScale = 100,
   }) {
     List<Widget> children = [];
     bool firstCategoryFound = false;
@@ -198,7 +211,8 @@ class _FLauncherState extends State<FLauncher> {
               key: sectionKey,
               category: category,
               applications: category.applications,
-              isFirstSection: isFirstSection
+              isFirstSection: isFirstSection,
+              iconScale: iconScale,
           );
           break;
         case CategoryType.grid:
@@ -208,6 +222,7 @@ class _FLauncherState extends State<FLauncher> {
               applications: category.applications,
               isFirstSection: isFirstSection,
               columnsOverride: column ? 1 : null,
+              iconScale: iconScale,
           );
           break;
       }

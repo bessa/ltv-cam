@@ -25,6 +25,8 @@ import 'package:flauncher/widgets/settings/settings_panel_page.dart';
 import 'package:flauncher/widgets/settings/status_bar_panel_page.dart';
 import 'package:flauncher/widgets/settings/wallpaper_panel_page.dart';
 import 'package:flauncher/widgets/settings/home_layout_page.dart';
+import 'package:flauncher/widgets/settings/clock_page.dart';
+import 'package:flauncher/widgets/settings/update_page.dart';
 import 'package:flauncher/widgets/settings/data_usage_period_page.dart';
 import 'package:flauncher/widgets/settings/back_button_action_page.dart';
 import 'package:flauncher/widgets/settings/date_time_format_page.dart';
@@ -127,6 +129,10 @@ class _SettingsPanelState extends State<SettingsPanel> {
                       return _FastPageRoute(builder: (_) => WallpaperPanelPage());
                     case HomeLayoutPage.routeName:
                       return _FastPageRoute(builder: (_) => const HomeLayoutPage());
+                    case ClockPage.routeName:
+                      return _FastPageRoute(builder: (_) => const ClockPage());
+                    case UpdatePage.routeName:
+                      return _FastPageRoute(builder: (_) => const UpdatePage());
                     case StatusBarPanelPage.routeName:
                       return _FastPageRoute(builder: (_) => StatusBarPanelPage());
                     case GradientPanelPage.routeName:

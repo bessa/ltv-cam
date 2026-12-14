@@ -18,6 +18,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flauncher/widgets/settings/home_layout_page.dart';
+import 'package:flauncher/widgets/settings/clock_page.dart';
 import 'package:flauncher/l10n/app_localizations.dart';
 import 'focusable_settings_tile.dart';
 import 'launcher_sections_panel_page.dart';
@@ -53,8 +54,13 @@ class InterfaceSettingsPage extends StatelessWidget {
                 ),
                 FocusableSettingsTile(
                   leading: const Icon(Icons.dashboard_customize_outlined),
-                  title: Text("Home layout", style: Theme.of(context).textTheme.bodyMedium),
+                  title: Text("Home layout & icon size", style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(HomeLayoutPage.routeName),
+                ),
+                FocusableSettingsTile(
+                  leading: const Icon(Icons.schedule),
+                  title: Text("Clock & date", style: Theme.of(context).textTheme.bodyMedium),
+                  onPressed: () => Navigator.of(context).pushNamed(ClockPage.routeName),
                 ),
                 FocusableSettingsTile(
                   leading: const Icon(Icons.play_circle_outline),

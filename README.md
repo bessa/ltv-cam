@@ -5,6 +5,10 @@ Personal fork of [LtvLauncher](https://github.com/leanbitlab-org/LtvLauncher) (i
 What this fork adds:
 - **Live camera background**: a muted RTSP (or HTTP) camera stream plays behind the app rows, via Media3 ExoPlayer into a Flutter texture. It only runs while the launcher is in front and falls back to the normal wallpaper when the camera is unreachable (retry every 5 s).
 - Settings, then Wallpaper: **Live camera** switch and **Camera URL**.
+- Settings, then Interface, then **Home layout & icon size**: apps at the top, at the bottom, or in a left/right column; global app icon size (70-150%).
+- Settings, then Interface, then **Clock & date**: text size (18-80) and position (status bar, a corner, or the center of the screen).
+- **Built-in weather**: Settings, then Status bar, then Weather location. Uses [Open-Meteo](https://open-meteo.com) (no API key, no other app). Without a location it still reads Breezy Weather/Gadgetbridge like upstream.
+- **Check for updates** (Settings): looks for the newest `cam-vN` release of this repository and installs its APK (Android asks to confirm).
 - Package id `com.leanbitlab.ltvL.cam`, app name "LTV Cam", so it installs next to the original.
 
 Build: Flutter 3.24.5 + JDK 21, `flutter build apk --release`.

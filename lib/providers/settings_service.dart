@@ -73,6 +73,21 @@ const String HOME_LAYOUT_BOTTOM = "bottom";
 const String HOME_LAYOUT_LEFT = "left";
 const String HOME_LAYOUT_RIGHT = "right";
 const List<int> HOME_COLUMN_WIDTHS = [15, 20, 25, 30, 35];
+const String _appIconScaleKey = "app_icon_scale";
+const List<int> APP_ICON_SCALES = [70, 85, 100, 115, 130, 150];
+const String _clockPositionKey = "clock_position";
+const String _clockSizeKey = "clock_size";
+const String CLOCK_POSITION_STATUS_BAR = "status_bar";
+const String CLOCK_POSITION_TOP_LEFT = "top_left";
+const String CLOCK_POSITION_TOP_RIGHT = "top_right";
+const String CLOCK_POSITION_CENTER = "center";
+const String CLOCK_POSITION_BOTTOM_LEFT = "bottom_left";
+const String CLOCK_POSITION_BOTTOM_RIGHT = "bottom_right";
+const List<int> CLOCK_SIZES = [18, 24, 32, 44, 60, 80];
+// Built-in weather (Open-Meteo). Read by WeatherService straight from SharedPreferences.
+const String WEATHER_LOCATION_NAME_KEY = "weather_location_name";
+const String WEATHER_LOCATION_LAT_KEY = "weather_location_lat";
+const String WEATHER_LOCATION_LON_KEY = "weather_location_lon";
 // Camera fork: Frigate go2rtc restream of the doorbell (sub stream, no auth on the LAN).
 const String DEFAULT_LIVE_BACKGROUND_URL = "rtsp://192.168.0.185:8554/Frig_MyDoorbell_sub";
 
@@ -160,6 +175,15 @@ class SettingsService extends ChangeNotifier {
   late int _homeColumnWidth;
   String get homeLayout => _homeLayout;
   int get homeColumnWidth => _homeColumnWidth;
+  late int _appIconScale;
+  late String _clockPosition;
+  late int _clockSize;
+  late String _weatherLocationName;
+  int get appIconScale => _appIconScale;
+  String get clockPosition => _clockPosition;
+  int get clockSize => _clockSize;
+  /// Empty = no built-in location (weather comes from Breezy Weather/Gadgetbridge broadcasts).
+  String get weatherLocationName => _weatherLocationName;
 
   bool get autoAddNewApps => _autoAddNewApps;
   bool get appHighlightAnimationEnabled => _appHighlightAnimationEnabled;
@@ -288,6 +312,10 @@ class SettingsService extends ChangeNotifier {
     _liveBackgroundUrl = _sharedPreferences.getString(_liveBackgroundUrlKey) ?? DEFAULT_LIVE_BACKGROUND_URL;
     _homeLayout = _sharedPreferences.getString(_homeLayoutKey) ?? HOME_LAYOUT_TOP;
     _homeColumnWidth = _sharedPreferences.getInt(_homeColumnWidthKey) ?? 20;
+    _appIconScale = _sharedPreferences.getInt(_appIconScaleKey) ?? 100;
+    _clockPosition = _sharedPreferences.getString(_clockPositionKey) ?? CLOCK_POSITION_STATUS_BAR;
+    _clockSize = _sharedPreferences.getInt(_clockSizeKey) ?? 18;
+    _weatherLocationName = _sharedPreferences.getString(WEATHER_LOCATION_NAME_KEY) ?? "";
     notifyListeners();
   }
 
@@ -338,6 +366,9 @@ class SettingsService extends ChangeNotifier {
       _liveBackgroundUrlKey: _liveBackgroundUrl,
       _homeLayoutKey: _homeLayout,
       _homeColumnWidthKey: _homeColumnWidth,
+      _appIconScaleKey: _appIconScale,
+      _clockPositionKey: _clockPosition,
+      _clockSizeKey: _clockSize,
     };
   }
 
@@ -540,6 +571,40 @@ class SettingsService extends ChangeNotifier {
   Future<void> setHomeColumnWidth(int percent) async {
     await _sharedPreferences.setInt(_homeColumnWidthKey, percent);
     _homeColumnWidth = percent;
+    notifyListeners();
+  }
+
+  Future<void> setAppIconScale(int percent) async {
+    await _sharedPreferences.setInt(_appIconScaleKey, percent);
+    _appIconScale = percent;
+    notifyListeners();
+  }
+
+  Future<void> setClockPosition(String position) async {
+    await _sharedPreferences.setString(_clockPositionKey, position);
+    _clockPosition = position;
+    notifyListeners();
+  }
+
+  Future<void> setClockSize(int size) async {
+    await _sharedPreferences.setInt(_clockSizeKey, size);
+    _clockSize = size;
+    notifyListeners();
+  }
+
+  Future<void> setWeatherLocation(String name, double lat, double lon) async {
+    await _sharedPreferences.setString(WEATHER_LOCATION_LAT_KEY, lat.toString());
+    await _sharedPreferences.setString(WEATHER_LOCATION_LON_KEY, lon.toString());
+    await _sharedPreferences.setString(WEATHER_LOCATION_NAME_KEY, name);
+    _weatherLocationName = name;
+    notifyListeners();
+  }
+
+  Future<void> clearWeatherLocation() async {
+    await _sharedPreferences.remove(WEATHER_LOCATION_LAT_KEY);
+    await _sharedPreferences.remove(WEATHER_LOCATION_LON_KEY);
+    await _sharedPreferences.remove(WEATHER_LOCATION_NAME_KEY);
+    _weatherLocationName = "";
     notifyListeners();
   }
 
