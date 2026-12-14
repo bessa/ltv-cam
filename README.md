@@ -8,6 +8,8 @@ What this fork adds:
 - Settings, then Interface, then **Home layout & icon size**: apps at the top, at the bottom, or in a left/right column; global app icon size (70-150%).
 - Settings, then Interface, then **Clock & date**: text size (18-80) and position (status bar, a corner, or the center of the screen).
 - **Built-in weather**: Settings, then Status bar, then Weather location. Uses [Open-Meteo](https://open-meteo.com) (no API key, no other app). Without a location it still reads Breezy Weather/Gadgetbridge like upstream.
+- **Weather placement**: Status bar settings, Weather position (status bar, above the clock, under the date), style (pill or plain text), today's high/low.
+- **Settings card** at the end of the app list, so settings stay reachable with the remote.
 - **Check for updates** (Settings): looks for the newest `cam-vN` release of this repository and installs its APK (Android asks to confirm).
 - Package id `com.leanbitlab.ltvL.cam`, app name "LTV Cam", so it installs next to the original.
 

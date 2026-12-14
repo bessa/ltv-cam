@@ -12,17 +12,19 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'date_time_widget.dart';
+import 'weather_status_bar_widget.dart';
 
 class ClockOverlay extends StatelessWidget {
   const ClockOverlay({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Selector<SettingsService, (String, int, bool, bool, String, String)>(
-      selector: (_, s) => (s.clockPosition, s.clockSize, s.showTimeInStatusBar, s.showDateInStatusBar, s.timeFormat, s.dateFormat),
+    return Selector<SettingsService, (String, int, bool, bool, String, String, String, String)>(
+      selector: (_, s) => (s.clockPosition, s.clockSize, s.showTimeInStatusBar, s.showDateInStatusBar, s.timeFormat,
+          s.dateFormat, s.weatherWithClock ? s.weatherPosition : "", s.weatherStyle),
       builder: (context, values, _) {
-        final (position, size, showTime, showDate, timeFormat, dateFormat) = values;
-        if (position == CLOCK_POSITION_STATUS_BAR || (!showTime && !showDate)) {
+        final (position, size, showTime, showDate, timeFormat, dateFormat, weatherPosition, weatherStyle) = values;
+        if (position == CLOCK_POSITION_STATUS_BAR || (!showTime && !showDate && weatherPosition.isEmpty)) {
           return const SizedBox.shrink();
         }
 
@@ -50,8 +52,12 @@ class ClockOverlay extends StatelessWidget {
           Shadow(color: Colors.black87, offset: const Offset(0, 2), blurRadius: 4 + size / 8),
         ];
         final timeStyle = TextStyle(fontSize: size.toDouble(), fontWeight: FontWeight.bold, color: Colors.white, height: 1.1, shadows: shadows);
-        final dateStyle = TextStyle(
-            fontSize: (size * 0.4).clamp(16, 40).toDouble(), fontWeight: FontWeight.w400, color: Colors.white, shadows: shadows);
+        final smallSize = (size * 0.4).clamp(16, 40).toDouble();
+        final dateStyle = TextStyle(fontSize: smallSize, fontWeight: FontWeight.w400, color: Colors.white, shadows: shadows);
+        final weather = Padding(
+          padding: EdgeInsets.symmetric(vertical: smallSize * 0.3),
+          child: WeatherInline(fontSize: smallSize, pill: weatherStyle != WEATHER_STYLE_PLAIN),
+        );
 
         // Drawn outside the Scaffold: Material gives it the app text theme
         // (without it Flutter falls back to its yellow-underlined debug style).
@@ -68,8 +74,10 @@ class ClockOverlay extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: cross,
                   children: [
+                    if (weatherPosition == WEATHER_POSITION_ABOVE_CLOCK) weather,
                     if (showTime) DateTimeWidget(timeFormat, key: const Key("overlay_clock"), textStyle: timeStyle),
                     if (showDate) DateTimeWidget(dateFormat, key: const Key("overlay_date"), textStyle: dateStyle),
+                    if (weatherPosition == WEATHER_POSITION_BELOW_CLOCK) weather,
                   ],
                 ),
               ),

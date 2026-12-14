@@ -28,6 +28,7 @@ import 'package:flauncher/widgets/category_row.dart';
 import 'package:flauncher/widgets/launcher_alternative_view.dart';
 import 'package:flauncher/widgets/focus_aware_app_bar.dart';
 import 'package:flauncher/widgets/clock_overlay.dart';
+import 'package:flauncher/widgets/settings_tile_card.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flauncher/widgets/continue_watching_row.dart';
@@ -243,6 +244,21 @@ class _FLauncherState extends State<FLauncher> {
       cwInserted = true;
       firstCategoryFound = true;
     }
+
+    // Camera fork: settings reachable from the app list (status bar can be hidden).
+    children.add(Padding(
+      key: const Key("ltv_settings_card"),
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: column
+          ? const Padding(padding: EdgeInsets.all(8), child: SettingsTileCard())
+          : Align(
+              alignment: Alignment.centerLeft,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: SettingsTileCard(height: Category.RowHeight * iconScale / 100 - 16),
+              ),
+            ),
+    ));
 
     return children;
   }

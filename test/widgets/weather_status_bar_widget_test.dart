@@ -35,6 +35,8 @@ void main() {
 
     when(mockSettingsService.showWeatherInStatusBar).thenReturn(true);
     when(mockSettingsService.useFahrenheit).thenReturn(false);
+    when(mockSettingsService.weatherShowHighLow).thenReturn(false);
+    when(mockSettingsService.weatherStyle).thenReturn(WEATHER_STYLE_PILL);
     when(mockWeatherService.hasWeather).thenReturn(true);
     when(mockWeatherService.weatherData).thenReturn(testWeatherWithWarning);
   });

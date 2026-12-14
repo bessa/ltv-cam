@@ -215,7 +215,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
                   Consumer<WeatherService>(
                     builder: (context, weatherService, _) {
                       return Selector<SettingsService, bool>(
-                        selector: (_, settings) => settings.showWeatherInStatusBar,
+                        selector: (_, settings) => settings.showWeatherInStatusBar && !settings.weatherWithClock,
                         builder: (context, showWeather, _) {
                           if (showWeather && weatherService.hasWeather) {
                             return Row(

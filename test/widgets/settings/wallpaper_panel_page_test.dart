@@ -90,6 +90,10 @@ Future<void> _pumpWidgetWithProviders(
   when(settingsService.clockPosition).thenReturn(CLOCK_POSITION_STATUS_BAR);
   when(settingsService.clockSize).thenReturn(18);
   when(settingsService.weatherLocationName).thenReturn("");
+  when(settingsService.weatherPosition).thenReturn(WEATHER_POSITION_STATUS_BAR);
+  when(settingsService.weatherStyle).thenReturn(WEATHER_STYLE_PILL);
+  when(settingsService.weatherShowHighLow).thenReturn(false);
+  when(settingsService.weatherWithClock).thenReturn(false);
   when(settingsService.timeBasedWallpaperEnabled).thenReturn(false);
   await tester.pumpWidget(
     MultiProvider(

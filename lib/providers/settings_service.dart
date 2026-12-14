@@ -84,6 +84,14 @@ const String CLOCK_POSITION_CENTER = "center";
 const String CLOCK_POSITION_BOTTOM_LEFT = "bottom_left";
 const String CLOCK_POSITION_BOTTOM_RIGHT = "bottom_right";
 const List<int> CLOCK_SIZES = [18, 24, 32, 44, 60, 80];
+const String _weatherPositionKey = "weather_position";
+const String _weatherStyleKey = "weather_style";
+const String _weatherShowHighLowKey = "weather_show_high_low";
+const String WEATHER_POSITION_STATUS_BAR = "status_bar";
+const String WEATHER_POSITION_ABOVE_CLOCK = "above_clock";
+const String WEATHER_POSITION_BELOW_CLOCK = "below_clock";
+const String WEATHER_STYLE_PILL = "pill";
+const String WEATHER_STYLE_PLAIN = "plain";
 // Built-in weather (Open-Meteo). Read by WeatherService straight from SharedPreferences.
 const String WEATHER_LOCATION_NAME_KEY = "weather_location_name";
 const String WEATHER_LOCATION_LAT_KEY = "weather_location_lat";
@@ -182,6 +190,12 @@ class SettingsService extends ChangeNotifier {
   int get appIconScale => _appIconScale;
   String get clockPosition => _clockPosition;
   int get clockSize => _clockSize;
+  late String _weatherPosition;
+  late String _weatherStyle;
+  late bool _weatherShowHighLow;
+  String get weatherPosition => _weatherPosition;
+  String get weatherStyle => _weatherStyle;
+  bool get weatherShowHighLow => _weatherShowHighLow;
   /// Empty = no built-in location (weather comes from Breezy Weather/Gadgetbridge broadcasts).
   String get weatherLocationName => _weatherLocationName;
 
@@ -315,6 +329,9 @@ class SettingsService extends ChangeNotifier {
     _appIconScale = _sharedPreferences.getInt(_appIconScaleKey) ?? 100;
     _clockPosition = _sharedPreferences.getString(_clockPositionKey) ?? CLOCK_POSITION_STATUS_BAR;
     _clockSize = _sharedPreferences.getInt(_clockSizeKey) ?? 18;
+    _weatherPosition = _sharedPreferences.getString(_weatherPositionKey) ?? WEATHER_POSITION_STATUS_BAR;
+    _weatherStyle = _sharedPreferences.getString(_weatherStyleKey) ?? WEATHER_STYLE_PILL;
+    _weatherShowHighLow = _sharedPreferences.getBool(_weatherShowHighLowKey) ?? false;
     _weatherLocationName = _sharedPreferences.getString(WEATHER_LOCATION_NAME_KEY) ?? "";
     notifyListeners();
   }
@@ -369,6 +386,9 @@ class SettingsService extends ChangeNotifier {
       _appIconScaleKey: _appIconScale,
       _clockPositionKey: _clockPosition,
       _clockSizeKey: _clockSize,
+      _weatherPositionKey: _weatherPosition,
+      _weatherStyleKey: _weatherStyle,
+      _weatherShowHighLowKey: _weatherShowHighLow,
     };
   }
 
@@ -585,6 +605,28 @@ class SettingsService extends ChangeNotifier {
     _clockPosition = position;
     notifyListeners();
   }
+
+  Future<void> setWeatherPosition(String position) async {
+    await _sharedPreferences.setString(_weatherPositionKey, position);
+    _weatherPosition = position;
+    notifyListeners();
+  }
+
+  Future<void> setWeatherStyle(String style) async {
+    await _sharedPreferences.setString(_weatherStyleKey, style);
+    _weatherStyle = style;
+    notifyListeners();
+  }
+
+  Future<void> setWeatherShowHighLow(bool show) async {
+    await _sharedPreferences.setBool(_weatherShowHighLowKey, show);
+    _weatherShowHighLow = show;
+    notifyListeners();
+  }
+
+  /// Weather drawn next to the big clock (only when the clock is not in the status bar).
+  bool get weatherWithClock =>
+      _clockPosition != CLOCK_POSITION_STATUS_BAR && _weatherPosition != WEATHER_POSITION_STATUS_BAR;
 
   Future<void> setClockSize(int size) async {
     await _sharedPreferences.setInt(_clockSizeKey, size);

@@ -115,6 +115,31 @@ class StatusBarPanelPage extends StatelessWidget {
                     onPressed: () => showDialog(context: context, builder: (_) => const WeatherLocationDialog()),
                   ),
                   FocusableSettingsTile(
+                    leading: const Icon(Icons.vertical_split_outlined),
+                    title: Text("Weather position: ${switch (settingsService.weatherPosition) {
+                      WEATHER_POSITION_ABOVE_CLOCK => "above the clock",
+                      WEATHER_POSITION_BELOW_CLOCK => "under the date",
+                      _ => "status bar",
+                    }}${settingsService.weatherPosition != WEATHER_POSITION_STATUS_BAR && settingsService.clockPosition == CLOCK_POSITION_STATUS_BAR ? " (needs Clock & date away from the status bar)" : ""}"),
+                    onPressed: () => settingsService.setWeatherPosition(switch (settingsService.weatherPosition) {
+                      WEATHER_POSITION_STATUS_BAR => WEATHER_POSITION_ABOVE_CLOCK,
+                      WEATHER_POSITION_ABOVE_CLOCK => WEATHER_POSITION_BELOW_CLOCK,
+                      _ => WEATHER_POSITION_STATUS_BAR,
+                    }),
+                  ),
+                  FocusableSettingsTile(
+                    leading: const Icon(Icons.style_outlined),
+                    title: Text("Weather style: ${settingsService.weatherStyle == WEATHER_STYLE_PLAIN ? "plain text" : "pill (dark box)"}"),
+                    onPressed: () => settingsService.setWeatherStyle(
+                        settingsService.weatherStyle == WEATHER_STYLE_PLAIN ? WEATHER_STYLE_PILL : WEATHER_STYLE_PLAIN),
+                  ),
+                  RoundedSwitchListTile(
+                    value: settingsService.weatherShowHighLow,
+                    onChanged: (value) => settingsService.setWeatherShowHighLow(value),
+                    title: const Text("Show today's high / low"),
+                    secondary: const Icon(Icons.swap_vert),
+                  ),
+                  FocusableSettingsTile(
                     leading: const Icon(Icons.thermostat_outlined),
                     title: Text(
                       "${localizations.temperatureUnit}: ${settingsService.useFahrenheit ? localizations.fahrenheit : localizations.celsius}",

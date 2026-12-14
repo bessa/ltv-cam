@@ -59,7 +59,7 @@ class ClockPage extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: Text(
-                      "Date and time can each be switched off in Status bar settings. Away from the status bar the date is shown smaller, under the time.",
+                      "Date and time can each be switched off in Status bar settings. Away from the status bar the date is shown smaller, under the time; the weather can sit above the clock or under the date (Status bar settings, Weather position).",
                       style: textTheme.bodySmall?.copyWith(color: Colors.white70),
                     ),
                   ),
