@@ -3,5 +3,5 @@
  * Bump LTV_CAM_RELEASE together with the cam-vN release tag.
  */
 
-const int LTV_CAM_RELEASE = 4;
+const int LTV_CAM_RELEASE = 5;
 const String LTV_CAM_REPO = "bessa/ltv-cam";

@@ -35,6 +35,7 @@ class _Place {
 class _WeatherLocationDialogState extends State<WeatherLocationDialog> {
   final _controller = TextEditingController();
   final _fieldFocus = FocusNode();
+  final _firstResultFocus = FocusNode();
   bool _searching = false;
   String? _message;
   List<_Place> _results = [];
@@ -43,6 +44,7 @@ class _WeatherLocationDialogState extends State<WeatherLocationDialog> {
   void dispose() {
     _controller.dispose();
     _fieldFocus.dispose();
+    _firstResultFocus.dispose();
     super.dispose();
   }
 
@@ -61,9 +63,23 @@ class _WeatherLocationDialogState extends State<WeatherLocationDialog> {
       final body = await response.transform(utf8.decoder).join();
       client.close();
       final results = ((jsonDecode(body) as Map<String, dynamic>)['results'] as List?) ?? [];
-      final places = results.whereType<Map<String, dynamic>>().map((r) {
-        final parts = [r['name'], r['admin1'], r['country']].whereType<String>().where((p) => p.isNotEmpty).toList();
-        return _Place(parts.join(", "), (r['latitude'] as num).toDouble(), (r['longitude'] as num).toDouble());
+      final rows = results.whereType<Map<String, dynamic>>().toList();
+      String label(Map<String, dynamic> r, {bool detailed = false}) => [
+            r['name'],
+            if (detailed) r['admin2'],
+            if (detailed) r['admin3'],
+            r['admin1'],
+            r['country'],
+          ].whereType<String>().where((p) => p.isNotEmpty).join(", ");
+      // Same name twice (e.g. two Carignan): add the region/municipality to tell them apart.
+      final counts = <String, int>{};
+      for (final r in rows) {
+        counts.update(label(r), (c) => c + 1, ifAbsent: () => 1);
+      }
+      final places = rows.map((r) {
+        final short = label(r);
+        return _Place(counts[short]! > 1 ? label(r, detailed: true) : short,
+            (r['latitude'] as num).toDouble(), (r['longitude'] as num).toDouble());
       }).toList();
       setState(() {
         _results = places;
@@ -72,7 +88,7 @@ class _WeatherLocationDialogState extends State<WeatherLocationDialog> {
       // Move the remote's focus onto the first result.
       if (places.isNotEmpty) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && _fieldFocus.hasFocus) _fieldFocus.nextFocus();
+          if (mounted) _firstResultFocus.requestFocus();
         });
       }
     } catch (e) {
@@ -108,11 +124,19 @@ class _WeatherLocationDialogState extends State<WeatherLocationDialog> {
             Text("Type a city and press OK/Enter. Weather comes from open-meteo.com, no other app needed.",
                 style: textTheme.bodySmall?.copyWith(color: Colors.white70)),
             const SizedBox(height: 8),
-            // D-pad down/up leave the text field (it would otherwise keep them for the caret).
-            Shortcuts(
-              shortcuts: const {
-                SingleActivator(LogicalKeyboardKey.arrowDown): DirectionalFocusIntent(TraversalDirection.down),
-                SingleActivator(LogicalKeyboardKey.arrowUp): DirectionalFocusIntent(TraversalDirection.up),
+            // D-pad down leaves the text field for the first result (the field would
+            // otherwise keep the key for its caret).
+            Focus(
+              canRequestFocus: false,
+              skipTraversal: true,
+              onKeyEvent: (node, event) {
+                if (event.logicalKey != LogicalKeyboardKey.arrowDown) return KeyEventResult.ignored;
+                if (event is KeyDownEvent && _results.isNotEmpty) {
+                  _firstResultFocus.requestFocus();
+                } else if (event is KeyDownEvent) {
+                  _fieldFocus.nextFocus();
+                }
+                return KeyEventResult.handled;
               },
               child: TextField(
               focusNode: _fieldFocus,
@@ -120,6 +144,8 @@ class _WeatherLocationDialogState extends State<WeatherLocationDialog> {
               autofocus: true,
               textInputAction: TextInputAction.search,
               decoration: const InputDecoration(labelText: "City"),
+              // Keep focus on submit (the default unfocuses on "search"); results take it.
+              onEditingComplete: () {},
               onSubmitted: (_) => _search(),
             ),
             ),
@@ -132,8 +158,9 @@ class _WeatherLocationDialogState extends State<WeatherLocationDialog> {
                 child: ListView(
                   shrinkWrap: true,
                   children: [
-                    for (final place in _results)
+                    for (final (i, place) in _results.indexed)
                       FocusableSettingsTile(
+                        focusNode: i == 0 ? _firstResultFocus : null,
                         leading: const Icon(Icons.place_outlined),
                         title: Text(place.label, style: textTheme.bodyMedium),
                         onPressed: () => _pick(place),
