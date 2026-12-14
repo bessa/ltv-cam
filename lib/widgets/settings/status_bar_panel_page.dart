@@ -49,6 +49,12 @@ class StatusBarPanelPage extends StatelessWidget {
                   title: Text(localizations.autoHideAppBar, style: Theme.of(context).textTheme.bodyMedium),
                   secondary: Icon(Icons.visibility_off_outlined),
                 ),
+                RoundedSwitchListTile(
+                  value: settingsService.showSettingsGear,
+                  onChanged: (value) => settingsService.setShowSettingsGear(value),
+                  title: Text("Settings gear (top left)", style: Theme.of(context).textTheme.bodyMedium),
+                  secondary: Icon(Icons.settings_outlined),
+                ),
                 Divider(),
                 RoundedSwitchListTile(
                   value: settingsService.showDateInStatusBar,

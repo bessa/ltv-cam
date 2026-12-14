@@ -64,7 +64,8 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
   }
 
   void focusSettings() {
-    _settingsFocusNode.requestFocus();
+    // Camera fork: nothing to focus when the gear is hidden (Settings card is in the app list).
+    if (_settingsFocusNode.context != null) _settingsFocusNode.requestFocus();
   }
 
   @override
@@ -105,11 +106,16 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
           title: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Settings button (moved to left side)
-              _FocusableIconButton(
-                icon: Icons.settings_outlined,
-                focusNode: _settingsFocusNode,
-                onPressed: () => SettingsPanel.show(context),
+              // Settings button (moved to left side); camera fork: optional
+              Selector<SettingsService, bool>(
+                selector: (_, settings) => settings.showSettingsGear,
+                builder: (context, showGear, _) => showGear
+                  ? _FocusableIconButton(
+                      icon: Icons.settings_outlined,
+                      focusNode: _settingsFocusNode,
+                      onPressed: () => SettingsPanel.show(context),
+                    )
+                  : const SizedBox.shrink(),
               ),
               Selector<SettingsService, bool>(
                 selector: (_, settings) => settings.showInputsWidgetInStatusBar,

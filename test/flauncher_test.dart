@@ -637,6 +637,7 @@ SettingsService mkSettingsService() {
   when(settingsService.weatherStyle).thenReturn(WEATHER_STYLE_PILL);
   when(settingsService.weatherShowHighLow).thenReturn(false);
   when(settingsService.weatherWithClock).thenReturn(false);
+  when(settingsService.showSettingsGear).thenReturn(true);
   when(settingsService.dateFormat).thenReturn(SettingsService.defaultDateFormat);
   when(settingsService.timeFormat).thenReturn(SettingsService.defaultTimeFormat);
   when(settingsService.appHighlightAnimationEnabled).thenReturn(true);

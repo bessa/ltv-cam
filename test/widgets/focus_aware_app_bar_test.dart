@@ -29,6 +29,7 @@ void main() {
     when(service.clockPosition).thenReturn(CLOCK_POSITION_STATUS_BAR);
     when(service.clockSize).thenReturn(18);
     when(service.weatherWithClock).thenReturn(false);
+    when(service.showSettingsGear).thenReturn(true);
     when(service.weatherShowHighLow).thenReturn(false);
     when(service.weatherStyle).thenReturn(WEATHER_STYLE_PILL);
     when(service.showWeatherInStatusBar).thenReturn(false);

@@ -85,6 +85,7 @@ const String CLOCK_POSITION_BOTTOM_LEFT = "bottom_left";
 const String CLOCK_POSITION_BOTTOM_RIGHT = "bottom_right";
 const List<int> CLOCK_SIZES = [18, 24, 32, 44, 60, 80];
 const String _weatherPositionKey = "weather_position";
+const String _showSettingsGearKey = "show_settings_gear_in_status_bar";
 const String _weatherStyleKey = "weather_style";
 const String _weatherShowHighLowKey = "weather_show_high_low";
 const String WEATHER_POSITION_STATUS_BAR = "status_bar";
@@ -196,6 +197,9 @@ class SettingsService extends ChangeNotifier {
   String get weatherPosition => _weatherPosition;
   String get weatherStyle => _weatherStyle;
   bool get weatherShowHighLow => _weatherShowHighLow;
+  late bool _showSettingsGear;
+  /// Camera fork: the Settings card in the app list replaces the status-bar gear by default.
+  bool get showSettingsGear => _showSettingsGear;
   /// Empty = no built-in location (weather comes from Breezy Weather/Gadgetbridge broadcasts).
   String get weatherLocationName => _weatherLocationName;
 
@@ -332,6 +336,7 @@ class SettingsService extends ChangeNotifier {
     _weatherPosition = _sharedPreferences.getString(_weatherPositionKey) ?? WEATHER_POSITION_STATUS_BAR;
     _weatherStyle = _sharedPreferences.getString(_weatherStyleKey) ?? WEATHER_STYLE_PILL;
     _weatherShowHighLow = _sharedPreferences.getBool(_weatherShowHighLowKey) ?? false;
+    _showSettingsGear = _sharedPreferences.getBool(_showSettingsGearKey) ?? false;
     _weatherLocationName = _sharedPreferences.getString(WEATHER_LOCATION_NAME_KEY) ?? "";
     notifyListeners();
   }
@@ -389,6 +394,7 @@ class SettingsService extends ChangeNotifier {
       _weatherPositionKey: _weatherPosition,
       _weatherStyleKey: _weatherStyle,
       _weatherShowHighLowKey: _weatherShowHighLow,
+      _showSettingsGearKey: _showSettingsGear,
     };
   }
 
@@ -609,6 +615,12 @@ class SettingsService extends ChangeNotifier {
   Future<void> setWeatherPosition(String position) async {
     await _sharedPreferences.setString(_weatherPositionKey, position);
     _weatherPosition = position;
+    notifyListeners();
+  }
+
+  Future<void> setShowSettingsGear(bool show) async {
+    await _sharedPreferences.setBool(_showSettingsGearKey, show);
+    _showSettingsGear = show;
     notifyListeners();
   }
 

@@ -94,6 +94,7 @@ Future<void> _pumpWidgetWithProviders(
   when(settingsService.weatherStyle).thenReturn(WEATHER_STYLE_PILL);
   when(settingsService.weatherShowHighLow).thenReturn(false);
   when(settingsService.weatherWithClock).thenReturn(false);
+  when(settingsService.showSettingsGear).thenReturn(true);
   when(settingsService.timeBasedWallpaperEnabled).thenReturn(false);
   await tester.pumpWidget(
     MultiProvider(
