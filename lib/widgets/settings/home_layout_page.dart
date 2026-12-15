@@ -24,7 +24,7 @@ class HomeLayoutPage extends StatelessWidget {
         final column = service.homeLayout == HOME_LAYOUT_LEFT || service.homeLayout == HOME_LAYOUT_RIGHT;
         return Column(
           children: [
-            Text("Home layout & icon size", style: Theme.of(context).textTheme.titleLarge),
+            Text("Home layout, icon size & idle fade", style: Theme.of(context).textTheme.titleLarge),
             const Divider(),
             Expanded(
               child: ListView(
@@ -49,6 +49,26 @@ class HomeLayoutPage extends StatelessWidget {
                     ),
                     for (final scale in APP_ICON_SCALES)
                       _scaleTile(context, service, scale),
+                  ],
+                  const Divider(),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    child: Text("Fade the apps when idle (any key brings them back)", style: Theme.of(context).textTheme.bodySmall),
+                  ),
+                  for (final minutes in IDLE_DIM_MINUTES)
+                    _radioTile(context, service.idleDimMinutes == minutes,
+                        minutes == 0 ? "Never" : "After $minutes min",
+                        () => service.setIdleDimMinutes(minutes)),
+                  if (service.idleDimMinutes > 0) ...[
+                    const Divider(),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                      child: Text("Faded apps visibility", style: Theme.of(context).textTheme.bodySmall),
+                    ),
+                    for (final opacity in IDLE_DIM_OPACITIES)
+                      _radioTile(context, service.idleDimOpacity == opacity,
+                          opacity == 0 ? "Hidden (0%)" : "$opacity%",
+                          () => service.setIdleDimOpacity(opacity)),
                   ],
                 ],
               ),
@@ -90,6 +110,17 @@ class HomeLayoutPage extends StatelessWidget {
       ),
       title: Text("$label ($scale%)", style: Theme.of(context).textTheme.bodyMedium),
       onPressed: () => service.setAppIconScale(scale),
+    );
+  }
+
+  Widget _radioTile(BuildContext context, bool selected, String label, VoidCallback onPressed) {
+    return FocusableSettingsTile(
+      leading: Icon(
+        selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+        color: selected ? Theme.of(context).colorScheme.secondary : Colors.grey,
+      ),
+      title: Text(label, style: Theme.of(context).textTheme.bodyMedium),
+      onPressed: onPressed,
     );
   }
 

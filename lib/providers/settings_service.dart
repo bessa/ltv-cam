@@ -75,6 +75,11 @@ const String HOME_LAYOUT_RIGHT = "right";
 const List<int> HOME_COLUMN_WIDTHS = [15, 20, 25, 30, 35];
 const String _appIconScaleKey = "app_icon_scale";
 const List<int> APP_ICON_SCALES = [70, 85, 100, 115, 130, 150];
+// Camera fork: fade the apps after some idle time on the home screen (0 = never).
+const String _idleDimMinutesKey = "idle_dim_minutes";
+const String _idleDimOpacityKey = "idle_dim_opacity";
+const List<int> IDLE_DIM_MINUTES = [0, 1, 2, 5, 10, 15, 30, 60];
+const List<int> IDLE_DIM_OPACITIES = [0, 5, 10, 20, 30, 50, 70];
 const String _clockPositionKey = "clock_position";
 const String _clockSizeKey = "clock_size";
 const String CLOCK_POSITION_STATUS_BAR = "status_bar";
@@ -189,6 +194,10 @@ class SettingsService extends ChangeNotifier {
   late int _clockSize;
   late String _weatherLocationName;
   int get appIconScale => _appIconScale;
+  late int _idleDimMinutes;
+  late int _idleDimOpacity;
+  int get idleDimMinutes => _idleDimMinutes;
+  int get idleDimOpacity => _idleDimOpacity;
   String get clockPosition => _clockPosition;
   int get clockSize => _clockSize;
   late String _weatherPosition;
@@ -331,6 +340,8 @@ class SettingsService extends ChangeNotifier {
     _homeLayout = _sharedPreferences.getString(_homeLayoutKey) ?? HOME_LAYOUT_TOP;
     _homeColumnWidth = _sharedPreferences.getInt(_homeColumnWidthKey) ?? 20;
     _appIconScale = _sharedPreferences.getInt(_appIconScaleKey) ?? 100;
+    _idleDimMinutes = _sharedPreferences.getInt(_idleDimMinutesKey) ?? 5;
+    _idleDimOpacity = _sharedPreferences.getInt(_idleDimOpacityKey) ?? 10;
     _clockPosition = _sharedPreferences.getString(_clockPositionKey) ?? CLOCK_POSITION_STATUS_BAR;
     _clockSize = _sharedPreferences.getInt(_clockSizeKey) ?? 18;
     _weatherPosition = _sharedPreferences.getString(_weatherPositionKey) ?? WEATHER_POSITION_STATUS_BAR;
@@ -389,6 +400,8 @@ class SettingsService extends ChangeNotifier {
       _homeLayoutKey: _homeLayout,
       _homeColumnWidthKey: _homeColumnWidth,
       _appIconScaleKey: _appIconScale,
+      _idleDimMinutesKey: _idleDimMinutes,
+      _idleDimOpacityKey: _idleDimOpacity,
       _clockPositionKey: _clockPosition,
       _clockSizeKey: _clockSize,
       _weatherPositionKey: _weatherPosition,
@@ -603,6 +616,18 @@ class SettingsService extends ChangeNotifier {
   Future<void> setAppIconScale(int percent) async {
     await _sharedPreferences.setInt(_appIconScaleKey, percent);
     _appIconScale = percent;
+    notifyListeners();
+  }
+
+  Future<void> setIdleDimMinutes(int minutes) async {
+    await _sharedPreferences.setInt(_idleDimMinutesKey, minutes);
+    _idleDimMinutes = minutes;
+    notifyListeners();
+  }
+
+  Future<void> setIdleDimOpacity(int percent) async {
+    await _sharedPreferences.setInt(_idleDimOpacityKey, percent);
+    _idleDimOpacity = percent;
     notifyListeners();
   }
 

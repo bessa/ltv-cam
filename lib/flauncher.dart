@@ -28,6 +28,7 @@ import 'package:flauncher/widgets/category_row.dart';
 import 'package:flauncher/widgets/launcher_alternative_view.dart';
 import 'package:flauncher/widgets/focus_aware_app_bar.dart';
 import 'package:flauncher/widgets/clock_overlay.dart';
+import 'package:flauncher/widgets/idle_dimmer.dart';
 import 'package:flauncher/widgets/settings_tile_card.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -84,8 +85,7 @@ class _FLauncherState extends State<FLauncher> {
             Scaffold(
               backgroundColor: Colors.transparent,
               appBar: FocusAwareAppBar(key: _appBarKey, height: _appBarHeight(context)),
-              body: Padding(
-                padding: EdgeInsets.zero,
+              body: IdleDimmer(
                 child: Consumer<AppsService>(
                   builder: (context, appsService, _) {
                     if (appsService.initialized) {
