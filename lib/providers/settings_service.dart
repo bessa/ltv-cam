@@ -78,6 +78,8 @@ const List<int> APP_ICON_SCALES = [70, 85, 100, 115, 130, 150];
 // Camera fork: fade the apps after some idle time on the home screen (0 = never).
 const String _idleDimMinutesKey = "idle_dim_minutes";
 const String _idleDimOpacityKey = "idle_dim_opacity";
+// Read natively by LauncherAccessibilityService (flutter.take_over_google_home).
+const String _takeOverGoogleHomeKey = "take_over_google_home";
 const List<int> IDLE_DIM_MINUTES = [0, 1, 2, 5, 10, 15, 30, 60];
 const List<int> IDLE_DIM_OPACITIES = [0, 5, 10, 20, 30, 50, 70];
 const String _clockPositionKey = "clock_position";
@@ -198,6 +200,8 @@ class SettingsService extends ChangeNotifier {
   late int _idleDimOpacity;
   int get idleDimMinutes => _idleDimMinutes;
   int get idleDimOpacity => _idleDimOpacity;
+  late bool _takeOverGoogleHome;
+  bool get takeOverGoogleHome => _takeOverGoogleHome;
   String get clockPosition => _clockPosition;
   int get clockSize => _clockSize;
   late String _weatherPosition;
@@ -342,6 +346,7 @@ class SettingsService extends ChangeNotifier {
     _appIconScale = _sharedPreferences.getInt(_appIconScaleKey) ?? 100;
     _idleDimMinutes = _sharedPreferences.getInt(_idleDimMinutesKey) ?? 5;
     _idleDimOpacity = _sharedPreferences.getInt(_idleDimOpacityKey) ?? 10;
+    _takeOverGoogleHome = _sharedPreferences.getBool(_takeOverGoogleHomeKey) ?? true;
     _clockPosition = _sharedPreferences.getString(_clockPositionKey) ?? CLOCK_POSITION_STATUS_BAR;
     _clockSize = _sharedPreferences.getInt(_clockSizeKey) ?? 18;
     _weatherPosition = _sharedPreferences.getString(_weatherPositionKey) ?? WEATHER_POSITION_STATUS_BAR;
@@ -402,6 +407,7 @@ class SettingsService extends ChangeNotifier {
       _appIconScaleKey: _appIconScale,
       _idleDimMinutesKey: _idleDimMinutes,
       _idleDimOpacityKey: _idleDimOpacity,
+      _takeOverGoogleHomeKey: _takeOverGoogleHome,
       _clockPositionKey: _clockPosition,
       _clockSizeKey: _clockSize,
       _weatherPositionKey: _weatherPosition,
@@ -622,6 +628,12 @@ class SettingsService extends ChangeNotifier {
   Future<void> setIdleDimMinutes(int minutes) async {
     await _sharedPreferences.setInt(_idleDimMinutesKey, minutes);
     _idleDimMinutes = minutes;
+    notifyListeners();
+  }
+
+  Future<void> setTakeOverGoogleHome(bool value) async {
+    await _sharedPreferences.setBool(_takeOverGoogleHomeKey, value);
+    _takeOverGoogleHome = value;
     notifyListeners();
   }
 

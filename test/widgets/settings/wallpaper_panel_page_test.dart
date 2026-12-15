@@ -89,6 +89,7 @@ Future<void> _pumpWidgetWithProviders(
   when(settingsService.appIconScale).thenReturn(100);
   when(settingsService.idleDimMinutes).thenReturn(0);
   when(settingsService.idleDimOpacity).thenReturn(10);
+  when(settingsService.takeOverGoogleHome).thenReturn(true);
   when(settingsService.clockPosition).thenReturn(CLOCK_POSITION_STATUS_BAR);
   when(settingsService.clockSize).thenReturn(18);
   when(settingsService.weatherLocationName).thenReturn("");

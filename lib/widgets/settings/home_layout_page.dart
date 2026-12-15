@@ -24,11 +24,21 @@ class HomeLayoutPage extends StatelessWidget {
         final column = service.homeLayout == HOME_LAYOUT_LEFT || service.homeLayout == HOME_LAYOUT_RIGHT;
         return Column(
           children: [
-            Text("Home layout, icon size & idle fade", style: Theme.of(context).textTheme.titleLarge),
+            Text("Home screen, layout & idle fade", style: Theme.of(context).textTheme.titleLarge),
             const Divider(),
             Expanded(
               child: ListView(
                 children: [
+                  _radioTile(context, service.takeOverGoogleHome,
+                      "Replace the Google TV home screen",
+                      () => service.setTakeOverGoogleHome(!service.takeOverGoogleHome),
+                      checkbox: true),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    child: Text("Needs the LTV Cam accessibility service. Whenever Google TV shows its own home (after waking, or Home sent from a phone or computer), LTV Cam comes back on top.",
+                        style: Theme.of(context).textTheme.bodySmall),
+                  ),
+                  const Divider(),
                   _layoutTile(context, service, "Apps at the top", Icons.vertical_align_top, HOME_LAYOUT_TOP),
                   _layoutTile(context, service, "Apps at the bottom", Icons.vertical_align_bottom, HOME_LAYOUT_BOTTOM),
                   _layoutTile(context, service, "Column on the left", Icons.view_sidebar_outlined, HOME_LAYOUT_LEFT),
@@ -113,10 +123,12 @@ class HomeLayoutPage extends StatelessWidget {
     );
   }
 
-  Widget _radioTile(BuildContext context, bool selected, String label, VoidCallback onPressed) {
+  Widget _radioTile(BuildContext context, bool selected, String label, VoidCallback onPressed, {bool checkbox = false}) {
     return FocusableSettingsTile(
       leading: Icon(
-        selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+        checkbox
+            ? (selected ? Icons.check_box : Icons.check_box_outline_blank)
+            : (selected ? Icons.radio_button_checked : Icons.radio_button_unchecked),
         color: selected ? Theme.of(context).colorScheme.secondary : Colors.grey,
       ),
       title: Text(label, style: Theme.of(context).textTheme.bodyMedium),
